@@ -21,3 +21,4 @@ Thumbs.db
 .env
 *.key
 groq_key.txt
+claude_key.txt

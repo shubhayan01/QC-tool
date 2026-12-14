@@ -3,13 +3,23 @@ services:
     name: qc-dashboard
     runtime: python
     plan: free
-    buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn app:app --workers 2 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT
+    # Install the headless browser used to render pages (JS execution + screenshots).
+    # If the host cannot run Chromium, the app automatically falls back to a plain
+    # fetch (set QC_RENDER=0 to force that). Rendering is memory-hungry; a paid
+    # instance is recommended for reliable headless Chromium.
+    buildCommand: pip install -r requirements.txt && python -m playwright install --with-deps chromium
+    startCommand: gunicorn app:app --workers 2 --threads 2 --timeout 180 --bind 0.0.0.0:$PORT
     autoDeploy: true
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.4"
-      # Set this in the Render dashboard (Environment tab). Never commit the key.
+      # Keys: set in the Render dashboard (Environment tab). Never commit a key.
+      # A Claude key (server-side default) OR let each user paste one in ⚙ Settings.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: QC_CLAUDE_MODEL
+        value: "claude-sonnet-5-5"
+      # Free text-only fallback when no Claude key is present.
       - key: GROQ_API_KEY
         sync: false
       - key: QC_MODEL
