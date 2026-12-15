@@ -222,16 +222,15 @@ button { font-family: inherit; }
 .score-head .sub { color: var(--muted); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 6px 12px; }
 .score-head .sub b { color: var(--text2); }
 
-.rings { display: flex; gap: 16px; align-items: center; }
-.ring { position: relative; width: 104px; height: 104px; flex: none; }
-.ring svg { transform: rotate(-90deg); }
-.ring .ring-label { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
-.ring .ring-num { font-size: 26px; font-weight: 800; line-height: 1; }
-.ring .ring-cap { font-size: 10px; color: var(--muted); font-weight: 700; letter-spacing: .4px; text-transform: uppercase; margin-top: 3px; }
+.rings { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.health-badge {
+  display: inline-flex; align-items: center; gap: 9px; flex: none;
+  font-size: 15px; font-weight: 800; letter-spacing: .2px;
+  padding: 10px 18px; border-radius: 999px;
+}
+.health-dot { width: 13px; height: 13px; border-radius: 50%; display: block; box-shadow: 0 0 0 3px rgba(255,255,255,.6); }
 .ring-meta { font-size: 12.5px; color: var(--muted); }
 .ring-meta .big { font-size: 15px; font-weight: 800; color: var(--text); display: block; }
-
-.pill-grade { display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; letter-spacing: .3px; }
 
 /* AI verdict block */
 .verdict { border: 1px solid var(--line); border-left: 3px solid var(--brand); border-radius: 10px; padding: 14px 16px; margin-top: 16px; background: var(--card2); }

@@ -108,30 +108,14 @@ const BUCKET_ORDER = ["fail", "warn", "pass", "info", "manual", "na"];
 let currentFilter = null; // null = show all
 let currentFinalUrl = ""; // base for deep links into the scanned page
 
-// ---- grade + health helpers ----
-function gradeFor(score) {
-  if (score == null) return { g: "—", color: "var(--manual)", bg: "var(--manual-bg)", tx: "var(--manual-tx)" };
-  if (score >= 90) return { g: "A", color: "var(--pass)", bg: "var(--pass-bg)", tx: "var(--pass-tx)" };
-  if (score >= 75) return { g: "B", color: "var(--pass)", bg: "var(--pass-bg)", tx: "var(--pass-tx)" };
-  if (score >= 60) return { g: "C", color: "var(--warn)", bg: "var(--warn-bg)", tx: "var(--warn-tx)" };
-  if (score >= 40) return { g: "D", color: "var(--warn)", bg: "var(--warn-bg)", tx: "var(--warn-tx)" };
-  return { g: "F", color: "var(--fail)", bg: "var(--fail-bg)", tx: "var(--fail-tx)" };
-}
-
-function ringHtml(score, cap) {
-  const r = 46, circ = 2 * Math.PI * r;
-  const pct = score == null ? 0 : Math.max(0, Math.min(100, score));
-  const off = circ * (1 - pct / 100);
-  const col = gradeFor(score).color;
-  return `<div class="ring">
-    <svg width="104" height="104" viewBox="0 0 104 104">
-      <circle cx="52" cy="52" r="${r}" fill="none" stroke="var(--line)" stroke-width="9"/>
-      <circle cx="52" cy="52" r="${r}" fill="none" stroke="${col}" stroke-width="9"
-        stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>
-    </svg>
-    <div class="ring-label"><div class="ring-num" style="color:${col}">${score == null ? "—" : score}</div>
-      <div class="ring-cap">${esc(cap)}</div></div>
-  </div>`;
+// ---- color health helper ----
+// Health is shown as a color-coded status (no numeric score):
+// red = failing checks, amber = only warnings, green = all clear.
+function healthFor(c) {
+  if (!c) return { label: "Not scanned", color: "var(--manual)", bg: "var(--manual-bg)", tx: "var(--manual-tx)" };
+  if ((c.fail || 0) > 0) return { label: "Needs fixes", color: "var(--fail)", bg: "var(--fail-bg)", tx: "var(--fail-tx)" };
+  if ((c.warn || 0) > 0) return { label: "Minor issues", color: "var(--warn)", bg: "var(--warn-bg)", tx: "var(--warn-tx)" };
+  return { label: "Healthy", color: "var(--pass)", bg: "var(--pass-bg)", tx: "var(--pass-tx)" };
 }
 
 // Deep link into the scanned page using a text fragment (Chromium browsers
@@ -291,8 +275,7 @@ function failShot(url) {
 function renderUrl(d) {
   const c = d.summary.counts;
   const ai = d.ai;
-  const health = d.summary.health;
-  const grade = gradeFor(health);
+  const hc = healthFor(c);
   const parts = [];
   currentFinalUrl = d.final_url || d.url || "";
 
@@ -318,15 +301,16 @@ function renderUrl(d) {
             : ""}
         </div>
         <div class="rings">
-          ${ringHtml(health, "Health")}
+          <div class="health-badge" style="background:${hc.bg};color:${hc.tx}">
+            <span class="health-dot" style="background:${hc.color}"></span>${hc.label}
+          </div>
           <div class="ring-meta">
-            <span class="pill-grade" style="background:${grade.bg};color:${grade.tx}">Grade ${grade.g}</span>
             <div style="margin-top:8px">
               <span class="big" style="color:var(--fail)">${c.fail || 0}</span> failed ·
               <span class="big" style="color:var(--warn)">${c.warn || 0}</span> warnings
             </div>
             <div style="margin-top:4px"><span class="big" style="color:var(--pass)">${c.pass || 0}</span> passed${ai ? ` · AI copy <b>${esc(ai.content_score)}</b>/100` : ""}</div>
-            <div style="margin-top:6px;font-size:11.5px">Health = automated pass rate over ${esc(d.summary.scored)} scored checks (manual / info / N-A excluded).</div>
+            <div style="margin-top:6px;font-size:11.5px">Color health across ${esc(d.summary.scored)} automated checks (manual / info / N-A excluded).</div>
           </div>
         </div>
       </div>
